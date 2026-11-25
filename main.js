@@ -61,6 +61,10 @@ function saveRowOrder(calendarType, orderArray, monthKey) {
     saveLocalState(LS_KEYS.ROW_ORDER, orders);
 }
 
+function getDefaultColWidth(colKey) {
+    return colKey === 'venue_name' ? 120 : 100;
+}
+
 function getColWidthKey(calendarType, monthKey, day) {
     return `${calendarType}_${monthKey}_${day}`;
 }
@@ -74,8 +78,9 @@ function getColWidth(calendarType, monthKey, day) {
 function saveColWidth(calendarType, monthKey, day, widthPx) {
     if (!hasPermission('edit_holiday')) return;
     const key = getColWidthKey(calendarType, monthKey, day);
+    const defaultW = getDefaultColWidth(day);
     const num = Number(widthPx);
-    if (!widthPx || isNaN(num) || num === 100) {
+    if (!widthPx || isNaN(num) || num === defaultW) {
         delete colWidthsData[key];
     } else {
         const clamped = Math.max(50, Math.min(1500, Math.round(num)));
@@ -229,6 +234,7 @@ const searchNoResults = document.getElementById('search-no-results');
 
 const colWidthModal = document.getElementById('col-width-modal');
 const colWidthModalTitle = document.getElementById('col-width-modal-title');
+const colWidthModalLabel = document.getElementById('col-width-modal-label');
 const colWidthModalCloseBtn = document.getElementById('col-width-modal-close-btn');
 const colWidthModalInput = document.getElementById('col-width-modal-input');
 const colWidthModalApplyBtn = document.getElementById('col-width-modal-apply-btn');
@@ -924,16 +930,28 @@ function applyShiftToTarget(key, shift) {
 function openColWidthModal(day) {
     if (!hasPermission('edit_holiday') || !colWidthModal) return;
     activeColWidthDay = day;
-    const year = currentDate.getFullYear();
-    const month = currentDate.getMonth();
-    const dow = DAYS_KR[new Date(year, month, day).getDay()];
-    const currentW = getColWidth(currentCalendarType, getMonthKey(), day) || 100;
+    const defaultW = getDefaultColWidth(day);
+    const currentW = getColWidth(currentCalendarType, getMonthKey(), day) || defaultW;
 
     if (colWidthModalTitle) {
-        colWidthModalTitle.textContent = `${month + 1}월 ${day}일 (${dow}) 칸 넓이 조절`;
+        if (day === 'venue_name') {
+            colWidthModalTitle.textContent = '행사장명 칸 넓이 조절';
+        } else {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            const dow = DAYS_KR[new Date(year, month, day).getDay()];
+            colWidthModalTitle.textContent = `${month + 1}월 ${day}일 (${dow}) 칸 넓이 조절`;
+        }
+    }
+    if (colWidthModalLabel) {
+        colWidthModalLabel.textContent = `넓이 입력 (단위: px, 기본값: ${defaultW})`;
+    }
+    if (colWidthModalResetBtn) {
+        colWidthModalResetBtn.textContent = `기본값(${defaultW})`;
     }
     if (colWidthModalInput) {
         colWidthModalInput.value = currentW;
+        colWidthModalInput.placeholder = String(defaultW);
     }
     colWidthModal.classList.remove('hidden');
     setTimeout(() => {
@@ -992,7 +1010,8 @@ function renderRoster() {
     const dayColsTemplate = dayColTracks.join(' ');
 
     if (currentCalendarType === '행사장') {
-        rosterGrid.style.gridTemplateColumns = `60px 120px ${dayColsTemplate}`;
+        const venueNameW = getColWidth(currentCalendarType, mKey, 'venue_name') || 120;
+        rosterGrid.style.gridTemplateColumns = `60px ${venueNameW}px ${dayColsTemplate}`;
     } else if (currentCalendarType === '미입점 브랜드') {
         rosterGrid.style.gridTemplateColumns = `minmax(200px, auto) 1fr`;
     } else {
@@ -1116,6 +1135,18 @@ function renderRoster() {
             nameHeader.textContent = '행사장명';
             nameHeader.style.left = '60px'; // Sticky after the first 60px column
             nameHeader.style.zIndex = '120';
+            if (hasPermission('edit_holiday')) {
+                const customW = getColWidth(currentCalendarType, mKey, 'venue_name');
+                nameHeader.classList.add('admin-clickable');
+                nameHeader.title = `행사장명 칸 넓이 조절 (현재: ${customW || 120}px, 클릭하여 입력)`;
+                if (customW && customW !== 120) {
+                    const badge = document.createElement('span');
+                    badge.className = 'col-width-badge';
+                    badge.textContent = `${customW}`;
+                    nameHeader.appendChild(badge);
+                }
+                nameHeader.onclick = () => openColWidthModal('venue_name');
+            }
             rosterGrid.appendChild(nameHeader);
         } else {
             const cornerCell = document.createElement('div');
@@ -2313,7 +2344,7 @@ function setupEventListeners() {
     if (colWidthModalResetBtn) {
         colWidthModalResetBtn.onclick = () => {
             if (!activeColWidthDay) return;
-            saveColWidth(currentCalendarType, getMonthKey(), activeColWidthDay, 100);
+            saveColWidth(currentCalendarType, getMonthKey(), activeColWidthDay, getDefaultColWidth(activeColWidthDay));
             closeColWidthModal();
         };
     }

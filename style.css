@@ -731,12 +731,14 @@ body:has(.modal-backdrop:not(.hidden)) .app-container {
   border-bottom: 2px solid #bbb;
 }
 
-.r-header.admin-clickable {
+.r-header.admin-clickable,
+.r-corner.admin-clickable {
   cursor: pointer;
   transition: background-color 0.15s ease;
 }
 
-.r-header.admin-clickable:hover {
+.r-header.admin-clickable:hover,
+.r-corner.admin-clickable:hover {
   box-shadow: inset 0 0 0 2px var(--pr-color);
 }
 
