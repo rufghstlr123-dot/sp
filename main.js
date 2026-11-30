@@ -1002,7 +1002,7 @@ function renderRoster() {
     for (let d = 1; d <= daysInMonth; d++) {
         const customW = getColWidth(currentCalendarType, mKey, d);
         if (customW && customW > 0) {
-            dayColTracks.push(`minmax(${customW}px, ${customW >= 100 ? '1fr' : customW + 'px'})`);
+            dayColTracks.push(`${customW}px`);
         } else {
             dayColTracks.push('minmax(100px, 1fr)');
         }
