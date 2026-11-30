@@ -1001,11 +1001,8 @@ function renderRoster() {
     const dayColTracks = [];
     for (let d = 1; d <= daysInMonth; d++) {
         const customW = getColWidth(currentCalendarType, mKey, d);
-        if (customW && customW > 0) {
-            dayColTracks.push(`${customW}px`);
-        } else {
-            dayColTracks.push('minmax(100px, 1fr)');
-        }
+        const colW = (customW && customW > 0) ? customW : 100;
+        dayColTracks.push(`${colW}px`);
     }
     const dayColsTemplate = dayColTracks.join(' ');
 
