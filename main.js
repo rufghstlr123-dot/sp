@@ -1576,8 +1576,9 @@ function renderRoster() {
 function updateRosterStickyMetrics() {
     const wrapper = document.querySelector('.roster-wrapper');
     if (!wrapper || !rosterGrid) return;
+    rosterGrid.style.minWidth = '';
     const firstDayHeader = rosterGrid.querySelector('.r-header');
-    const stickyWidth = firstDayHeader ? firstDayHeader.offsetLeft : 180;
+    const stickyWidth = (firstDayHeader && firstDayHeader.offsetLeft > 0) ? firstDayHeader.offsetLeft : 180;
     const visibleWidth = Math.max(120, wrapper.clientWidth - stickyWidth - 16);
     rosterGrid.style.setProperty('--sticky-left-width', `${stickyWidth}px`);
     rosterGrid.style.setProperty('--roster-visible-width', `${visibleWidth}px`);
