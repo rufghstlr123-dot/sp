@@ -1117,6 +1117,53 @@ body:has(.modal-backdrop:not(.hidden)) .app-container {
   color: #000000 !important;
 }
 
+/* Enlarged Event Detail Modal */
+#event-modal .modal {
+  max-width: 1050px;
+  width: 95%;
+  max-height: 92vh;
+}
+
+#event-modal .modal-header {
+  padding: 1.75rem 2.5rem;
+}
+
+#event-modal .modal-header h3 {
+  font-size: 1.65rem;
+}
+
+#event-modal .close-btn {
+  font-size: 2rem;
+}
+
+#event-modal .modal-body {
+  padding: 2.25rem 2.5rem;
+}
+
+#event-modal .modal-subtitle {
+  font-size: 1.15rem;
+  margin-bottom: 1.5rem;
+}
+
+#event-modal .form-group {
+  margin-bottom: 1.15rem;
+}
+
+#event-modal .form-group label {
+  font-size: 1rem;
+  margin-bottom: 0.35rem;
+}
+
+#event-modal .form-group > div {
+  font-size: 1.15rem;
+  line-height: 1.6;
+}
+
+#event-modal #modal-edit-btn-group .primary-btn {
+  padding: 1rem 1.75rem;
+  font-size: 1.1rem;
+}
+
 /* Inline Employee Input */
 .inline-emp-input {
   width: 100%;
